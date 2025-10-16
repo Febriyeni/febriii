@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List FEBRI TI</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #667eea, #764ba2);
+      --card-bg: rgba(255, 255, 255, 0.15);
+      --text: #333;
+      --accent: #667eea;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: rgba(0, 0, 0, 0.2);
+    }
+
+    [data-theme="dark"] {
+      --bg: linear-gradient(135deg, #1e1e2f, #3b3b5c);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --text: #eee;
+      --accent: #a78bfa;
+      --success: #34d399;
+      --danger: #f87171;
+      --shadow: rgba(0, 0, 0, 0.6);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      transition: 0.5s ease;
+    }
+
+    /* 🐱 Emoji Kucing Animasi */
+    .emoji {
+      position: absolute;
+      font-size: 32px;
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.9;
+      animation: float linear infinite;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0.8;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-10vh) rotate(360deg);
+        opacity: 0.6;
+      }
+    }
+
+    /* Kotak utama */
+    .container {
+      width: 90%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 40px var(--shadow);
+      padding: 35px 30px;
+      color: var(--text);
+      z-index: 10;
+      position: relative;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 25px;
+      color: var(--accent);
+      text-shadow: 0 0 10px rgba(102,126,234,0.4);
+    }
+
+    /* Tombol Dark Mode */
+    .toggle-theme {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      cursor: pointer;
+      background: var(--card-bg);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      color: var(--text);
+      font-size: 18px;
+      transition: 0.4s;
+      z-index: 20;
+    }
+
+    .toggle-theme:hover {
+      transform: rotate(20deg) scale(1.1);
+      box-shadow: 0 0 15px var(--accent);
+    }
+
+    /* Input section */
+    .input-section {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 6px;
+      align-items: center;
+      transition: 0.3s;
+    }
+
+    .input-section:focus-within {
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    #todoInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 12px 10px;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    #addBtn {
+      background: var(--accent);
+      border: none;
+      color: white;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s ease;
+      box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+    }
+
+    #addBtn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 0 18px rgba(118,75,162,0.6);
+    }
+
+    #searchInput {
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      outline: none;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 15px;
+      color: var(--text);
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    #searchInput:focus {
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    ul { list-style: none; }
+
+    .todo-item {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .todo-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 10px rgba(255,255,255,0.1);
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 15px;
+      transition: color 0.3s;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .btn-group button {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-done {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-done:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .btn-delete {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-delete:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 10px var(--danger);
+    }
+
+    #statsText {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .empty {
+      text-align: center;
+      color: #aaa;
+      font-style: italic;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <button class="toggle-theme" id="themeToggle">🌙</button>
+
+  <div class="container">
+    <h1>🐾 To-Do List Febri TI🐱</h1>
+
+    <div class="input-section">
+      <input type="text" id="todoInput" placeholder="Tulis tugas baru..." />
+      <button id="addBtn">Tambah</button>
+    </div>
+
+    <input type="text" id="searchInput" placeholder="Cari tugas..." />
+    <ul id="todoList"></ul>
+    <span id="statsText">Belum ada tugas</span>
+  </div>
+
+  <script>
+    /* 🐱 Kucing Animasi Bergerak */
+    const cats = ["🐱", "😺", "😸", "😹", "😻", "😼", "🙀", "😽"];
+    for (let i = 0; i < 20; i++) {
+      const cat = document.createElement("div");
+      cat.classList.add("emoji");
+      cat.textContent = cats[Math.floor(Math.random() * cats.length)];
+      cat.style.left = Math.random() * 100 + "vw";
+      cat.style.animationDuration = (6 + Math.random() * 5) + "s";
+      cat.style.fontSize = (26 + Math.random() * 12) + "px";
+      cat.style.animationDelay = Math.random() * 5 + "s";
+      document.body.appendChild(cat);
+    }
+
+    let todos = [];
+    let todoIdCounter = 0;
+
+    // 🌙 Dark mode toggle
+    const toggleBtn = document.getElementById("themeToggle");
+    toggleBtn.addEventListener("click", () => {
+      document.body.dataset.theme = document.body.dataset.theme === "dark" ? "" : "dark";
+      toggleBtn.textContent = document.body.dataset.theme === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("theme", document.body.dataset.theme);
+    });
+
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.dataset.theme = "dark";
+      toggleBtn.textContent = "☀️";
+    }
+
+    function loadFromStorage() {
+      const saved = localStorage.getItem("todos");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        todos = parsed.todos || [];
+        todoIdCounter = parsed.counter || 0;
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem("todos", JSON.stringify({ todos, counter: todoIdCounter }));
+    }
+
+    function escapeHTML(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderTodos() {
+      const todoList = document.getElementById("todoList");
+      const searchValue = document.getElementById("searchInput").value.toLowerCase();
+      todoList.innerHTML = "";
+
+      const filtered = todos.filter(t => t.text.toLowerCase().includes(searchValue));
+
+      if (filtered.length === 0) {
+        todoList.innerHTML = "<p class='empty'>😸 Tidak ada tugas ditemukan 😺</p>";
+      }
+
+      filtered.forEach(todo => {
+        const li = document.createElement("li");
+        li.className = `todo-item ${todo.completed ? "completed" : ""}`;
+        li.innerHTML = `
+          <span class="todo-text">${escapeHTML(todo.text)}</span>
+          <div class="btn-group">
+            <button class="btn-done" onclick="toggleComplete(${todo.id})">${todo.completed ? "↩️" : "✅"}</button>
+            <button class="btn-delete" onclick="deleteTodo(${todo.id})">🗑️</button>
+          </div>
+        `;
+        todoList.appendChild(li);
+      });
+
+      updateStats();
+    }
+
+    function addTodo() {
+      const input = document.getElementById("todoInput");
+      const text = input.value.trim();
+      if (text === "") {
+        input.focus();
+        return alert("Masukkan tugas terlebih dahulu!");
+      }
+      todos.push({ id: todoIdCounter++, text, completed: false });
+      input.value = "";
+      saveToStorage();
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      saveToStorage();
+      renderTodos();
+    }
+
+    function toggleComplete(id) {
+      const todo = todos.find(t => t.id === id);
+      if (todo) todo.completed = !todo.completed;
+      saveToStorage();
+      renderTodos();
+    }
+
+    function updateStats() {
+      const statsText = document.getElementById("statsText");
+      const total = todos.length;
+      const completed = todos.filter(t => t.completed).length;
+      const pending = total - completed;
+      if (total === 0) {
+        statsText.textContent = "Belum ada tugas 🐾";
+      } else {
+        statsText.textContent = `📋 Total: ${total} | ✅ Selesai: ${completed} | 🕐 Belum: ${pending}`;
+      }
+    }
+
+    document.getElementById("addBtn").addEventListener("click", addTodo);
+    document.getElementById("todoInput").addEventListener("keypress", e => {
+      if (e.key === "Enter") addTodo();
+    });
+    document.getElementById("searchInput").addEventListener("input", renderTodos);
+
+    loadFromStorage();
+    renderTodos();
+  </script>
+</body>
+</html>
